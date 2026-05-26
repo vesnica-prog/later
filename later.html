@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>VC AI SaaS Marketplace</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <style>
+      body {
+        margin: 0;
+        font-family: Arial;
+        background: #f5f7fb;
+      }
+
+      /* NAV */
+      .nav {
+        display: flex;
+        justify-content: space-between;
+        padding: 15px;
+        background: white;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+      }
+
+      /* BUTTON */
+      button {
+        padding: 10px 14px;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+      }
+
+      .primary {
+        background: #ff4d88;
+        color: white;
+      }
+
+      /* LAYOUT */
+      .container {
+        padding: 20px;
+      }
+
+      /* CARD */
+      .card {
+        background: white;
+        padding: 15px;
+        margin: 10px 0;
+        border-radius: 12px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+      }
+
+      /* INPUT */
+      input,
+      textarea {
+        width: 100%;
+        padding: 10px;
+        margin: 5px 0;
+      }
+
+      /* HIDE */
+      .hidden {
+        display: none;
+      }
+
+      .badge {
+        background: #ff4d88;
+        color: white;
+        padding: 4px 8px;
+        border-radius: 20px;
+        font-size: 12px;
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- NAV -->
+    <div class="nav">
+      <div><b>AI SaaS Startup</b> <span class="badge">VC READY</span></div>
+      <div>
+        <button onclick="show('market')">Marketplace</button>
+        <button onclick="show('ai')">AI Generator</button>
+        <button onclick="show('dash')">Dashboard</button>
+      </div>
+    </div>
+
+    <!-- AUTH MOCK -->
+    <div class="container" id="auth">
+      <h2>Login (Mock VC Flow)</h2>
+      <input id="email" placeholder="email" />
+      <button class="primary" onclick="login()">Enter App</button>
+    </div>
+
+    <!-- MARKETPLACE -->
+    <div class="container hidden" id="market">
+      <h2>Marketplace 🚀</h2>
+
+      <div id="gigs"></div>
+
+      <h3>Create Gig</h3>
+      <input id="title" placeholder="Gig title" />
+      <input id="price" placeholder="Price" />
+
+      <button class="primary" onclick="createGig()">Create</button>
+    </div>
+
+    <!-- AI GENERATOR -->
+    <div class="container hidden" id="ai">
+      <h2>AI Gig Generator 🤖</h2>
+
+      <textarea id="prompt" placeholder="Describe gig..."></textarea>
+      <button class="primary" onclick="generateAI()">Generate AI Gig</button>
+
+      <div class="card" id="aiResult">AI output will appear here...</div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div class="container hidden" id="dash">
+      <h2>Founder Dashboard 📊</h2>
+      <div id="stats"></div>
+    </div>
+
+    <script>
+      /* =========================
+   MOCK VC BACKEND LAYER
+========================= */
+
+      let session = null;
+
+      let gigs = JSON.parse(localStorage.getItem("gigs") || "[]");
+      let orders = JSON.parse(localStorage.getItem("orders") || "[]");
+
+      /* =========================
+   AUTH (VC STYLE SIMULATION)
+========================= */
+
+      function login() {
+        session = {
+          email: document.getElementById("email").value,
+        };
+
+        localStorage.setItem("session", JSON.stringify(session));
+
+        boot();
+      }
+
+      /* =========================
+   MARKETPLACE
+========================= */
+
+      function createGig() {
+        const gig = {
+          id: Date.now(),
+          title: document.getElementById("title").value,
+          price: document.getElementById("price").value,
+          owner: session.email,
+        };
+
+        gigs.push(gig);
+        localStorage.setItem("gigs", JSON.stringify(gigs));
+
+        renderGigs();
+      }
+
+      function renderGigs() {
+        const wrap = document.getElementById("gigs");
+        wrap.innerHTML = "";
+
+        gigs.forEach((g) => {
+          wrap.innerHTML += `
+      <div class="card">
+        <h3>${g.title}</h3>
+        <p>$${g.price}</p>
+        <small>${g.owner}</small>
+        <button onclick="orderGig(${g.id})">Order (Stripe mock)</button>
+      </div>
+    `;
+        });
+      }
+
+      function orderGig(id) {
+        orders.push({
+          id: Date.now(),
+          gigId: id,
+          buyer: session.email,
+        });
+
+        localStorage.setItem("orders", JSON.stringify(orders));
+
+        alert("Stripe checkout would open here 💳 (ready for integration)");
+      }
+
+      /* =========================
+   AI ENGINE (MOCK → REAL HOOK READY)
+========================= */
+
+      function generateAI() {
+        const prompt = document.getElementById("prompt").value;
+
+        // MOCK AI (replace with OpenAI API later)
+        const result = `
+AI GENERATED GIG:
+
+Title: ${prompt} Landing Page
+Price: $49
+Description: High conversion landing page built with modern UI/UX principles.
+`;
+
+        document.getElementById("aiResult").innerText = result;
+      }
+
+      /* =========================
+   DASHBOARD (VC METRICS)
+========================= */
+
+      function renderDashboard() {
+        const revenue = orders.length * 25;
+
+        document.getElementById("stats").innerHTML = `
+    <div class="card">Total Gigs: ${gigs.length}</div>
+    <div class="card">Total Orders: ${orders.length}</div>
+    <div class="card">Estimated Revenue: $${revenue}</div>
+    <div class="card">AI Usage: ACTIVE</div>
+  `;
+      }
+
+      /* =========================
+   NAVIGATION
+========================= */
+
+      function show(page) {
+        hideAll();
+        document.getElementById(page).classList.remove("hidden");
+
+        if (page === "market") renderGigs();
+        if (page === "dash") renderDashboard();
+      }
+
+      function hideAll() {
+        document.getElementById("auth").classList.add("hidden");
+        document.getElementById("market").classList.add("hidden");
+        document.getElementById("ai").classList.add("hidden");
+        document.getElementById("dash").classList.add("hidden");
+      }
+
+      /* =========================
+   BOOT
+========================= */
+
+      function boot() {
+        hideAll();
+
+        if (!session) {
+          document.getElementById("auth").classList.remove("hidden");
+        } else {
+          document.getElementById("market").classList.remove("hidden");
+          renderGigs();
+        }
+      }
+
+      /* load session */
+      session = JSON.parse(localStorage.getItem("session"));
+
+      boot();
+    </script>
+  </body>
+</html>
